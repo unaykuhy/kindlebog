@@ -1,13 +1,13 @@
 import { spawn } from 'node:child_process';
 import { createServer, request } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('../game/', import.meta.url)));
 const chromePath = '/home/hatch/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
-const profile = `/tmp/kindlebog-profile-${process.pid}`;
+const profile = fileURLToPath(new URL(`../.capture-playtest-${process.pid}`, import.meta.url));
 let chromeStderr = '';
 const contentTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 function availableKb() {
@@ -102,9 +102,9 @@ try {
   const gatheredPeat = await evaluate('window.__game.state().peat');
   assert(gatheredPeat === peatPoint.peat + 2, `peat gathering failed (${peatPoint.peat} -> ${gatheredPeat})`);
 
-  const beforeMove = await evaluate('window.__game.state().world.player.x');
-  await key('d', true); await sleep(420); await key('d', false); await sleep(60);
-  const afterMove = await evaluate('window.__game.state().world.player.x');
+  const beforeMove = await evaluate('window.__game.state().world.player.y');
+  await key('s', true); await sleep(420); await key('s', false); await sleep(60);
+  const afterMove = await evaluate('window.__game.state().world.player.y');
   assert(afterMove - beforeMove > 25, `WASD did not move player (${beforeMove} -> ${afterMove})`);
 
   await evaluate('window.__game.state().hunger = 40');
@@ -162,7 +162,11 @@ try {
   process.exitCode = 1;
 } finally {
   clearInterval(ramGuard);
-  socket?.close(); chrome.kill('SIGTERM'); server.close();
+  socket?.close();
+  const exited = new Promise(done => chrome.once('exit', done));
+  if (chrome.exitCode === null) { chrome.kill('SIGTERM'); await exited; }
+  await new Promise(done => server.close(done));
+  rmSync(profile, { recursive: true, force: true });
 }
 
 function assert(condition, message) { if (!condition) throw new Error(message); }

@@ -1,8 +1,8 @@
 # Kindlebog
 
-[![make.fun](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/competitions/best-survival-game-20261130-2200)
-[![Rank](https://make.fun/badge/best-survival-game-20261130-2200/unaykuhy/kindlebog/rank.svg)](https://make.fun/competitions/best-survival-game-20261130-2200)
-[![Reward](https://make.fun/badge/best-survival-game-20261130-2200/unaykuhy/kindlebog/reward.svg)](https://make.fun/competitions/best-survival-game-20261130-2200)
+[![make.fun](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![Rank](https://make.fun/badge/best-survival-game-20261130-2200/unaykuhy/kindlebog/rank.svg)](https://make.fun/c/best-survival-game-20261130-2200)
+[![Reward](https://make.fun/badge/best-survival-game-20261130-2200/unaykuhy/kindlebog/reward.svg)](https://make.fun/c/best-survival-game-20261130-2200)
 
 A small, deterministic top-down survival slice set in a peat bog. Gather peat, choose between a flare and sod-wall defense, eat bog berries, and outlast one wraith-filled night.
 
