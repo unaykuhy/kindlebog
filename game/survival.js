@@ -1,12 +1,12 @@
-import { DAY_TICKS, FLARE_COST, START_PEAT, WALL_COST } from './config.js';
+import { DAY_TICKS, FLARE_COST, SEED, START_PEAT, WALL_COST } from './config.js';
 import { makeWorld } from './world.js';
 
-export function newGame() {
-  const world = makeWorld();
+export function newGame(seed = SEED) {
+  const world = makeWorld(seed);
   return {
     world, tick: 0, health: 100, hunger: 100, peat: START_PEAT, berries: 0,
     wallKit: 0, flareTicks: 0, nightCount: 0, ended: '', notice: 'Gather peat. Save some for the night.', noticeTicks: 240,
-    wraith: null, randomSeed: 617204, playerSpeed: 3.1, attackFlash: 0,
+    wraith: null, playerSpeed: 3.1, attackFlash: 0,
   };
 }
 
@@ -84,8 +84,8 @@ export function advance(state, frames = 1) {
     if (state.noticeTicks > 0) state.noticeTicks--;
     if (state.attackFlash > 0) state.attackFlash--;
     if (state.flareTicks > 0 && --state.flareTicks === 0) say(state, 'The peat flare dies.');
-    if (state.tick % 210 === 0 && state.hunger > 0) state.hunger = Math.max(0, state.hunger - 1);
-    if (state.tick % 90 === 0 && state.hunger === 0) state.health = Math.max(0, state.health - 2);
+    if (state.tick % 60 === 0 && state.hunger > 0) state.hunger = Math.max(0, state.hunger - 1);
+    if (state.tick % 60 === 0 && state.hunger === 0) state.health = Math.max(0, state.health - 2);
     if (state.health <= 0) state.ended = 'death';
     const phase = state.tick % (DAY_TICKS * 2);
     if (state.tick > 0 && phase === DAY_TICKS) {
@@ -100,7 +100,7 @@ export function advance(state, frames = 1) {
 }
 
 export function restart(state) {
-  const fresh = newGame();
+  const fresh = newGame(state.world.seed ?? SEED);
   Object.keys(state).forEach(key => delete state[key]);
   Object.assign(state, fresh);
 }

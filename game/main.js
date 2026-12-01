@@ -1,4 +1,4 @@
-import { W } from './config.js';
+import { H, W, SEED, screenToWorld } from './config.js';
 import { Input } from './input.js';
 import { render } from './render.js';
 import { applyShot } from './shots.js';
@@ -9,8 +9,9 @@ import { updateWraith } from './encounters.js';
 const canvas = document.querySelector('#game');
 const ctx = canvas.getContext('2d', { alpha: false });
 canvas.width = W; canvas.height = H;
-let state = newGame();
 const shotParams = new URLSearchParams(location.search);
+const selectedSeed = Number(shotParams.get('seed') ?? SEED);
+let state = newGame(Number.isSafeInteger(selectedSeed) ? selectedSeed : SEED);
 const shotMode = applyShot(state, shotParams);
 const input = new Input(canvas, action);
 let lastTime = performance.now(), accumulator = 0;
@@ -22,12 +23,10 @@ function action(event) {
     if (event.key === '2') eatBerry(state);
     if (event.key === 'r') { restart(state); say(state, 'A fresh night. Make the peat count.'); }
   } else if (event.type === 'gather' || event.type === 'build') {
-    const p = state.world.player;
-    const worldX = p.x + event.x - W / 2;
-    const worldY = p.y + event.y - H / 2;
-    state.world.lastPointer = { x: worldX, y: worldY };
-    if (event.type === 'gather') gather(state, worldX, worldY);
-    else buildWall(state, worldX, worldY);
+    const target = screenToWorld(state.world, event.x, event.y);
+    state.world.lastPointer = target;
+    if (event.type === 'gather') gather(state, target.x, target.y);
+    else buildWall(state, target.x, target.y);
   }
 }
 
@@ -56,7 +55,7 @@ function frame(now) {
     step(); accumulator -= quantum; catchup++;
   }
   const p = state.world.player;
-  state.world.lastPointer = { x: p.x + input.pointer.x - W / 2, y: p.y + input.pointer.y - H / 2 };
+  state.world.lastPointer = screenToWorld(state.world, input.pointer.x, input.pointer.y);
   render(ctx, state, canvas);
   requestAnimationFrame(frame);
 }

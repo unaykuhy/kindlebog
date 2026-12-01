@@ -7,7 +7,7 @@ export function applyShot(state, params) {
   const p = state.world.player;
   if (scene === 'dusk') {
     state.tick = DAY_TICKS - 110;
-    state.peat = 4; state.berries = 1; state.hunger = 72;
+    state.peat = 4; state.berries = 1; state.hunger = 30;
     state.world.walls.push({ x: p.x + 88, y: p.y + 18, hp: 3 });
     const peat = state.world.nodes.find(n => n.kind === 'peat' && !n.taken);
     if (peat) { peat.x = p.x - 112; peat.y = p.y + 32; }

@@ -1,10 +1,10 @@
 import { cpSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const output = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
-if (output === root || root.startsWith(`${output}/`)) throw new Error('MAKEFUN_OUTPUT_DIR cannot contain the source repository.');
+if (output === root || root.startsWith(output.endsWith(sep) ? output : `${output}${sep}`)) throw new Error('MAKEFUN_OUTPUT_DIR cannot contain the source repository.');
 mkdirSync(output, { recursive: true });
 cpSync(join(root, 'game'), join(output, 'game'), { recursive: true, force: true });
 mkdirSync(join(output, 'screenshots'), { recursive: true });

@@ -17,8 +17,8 @@ export function render(ctx, state, canvas) {
   const left = camX - W / 2 - TILE, top = camY - H / 2 - TILE;
   for (let y = Math.floor(top / TILE); y <= Math.ceil((camY + H / 2) / TILE); y++) {
     for (let x = Math.floor(left / TILE); x <= Math.ceil((camX + W / 2) / TILE); x++) {
-      const kind = terrainAt(x * TILE + 8, y * TILE + 8);
-      const noise = hash2(x, y, 11);
+      const kind = terrainAt(x * TILE + 8, y * TILE + 8, state.world.seed);
+      const noise = hash2(x, y, 11, state.world.seed);
       ctx.fillStyle = kind === 'water' ? `rgb(${19 + noise * 4|0},${43 + noise * 8|0},${49 + noise * 10|0})` : kind === 'moss' ? `rgb(${61 + noise * 14|0},${82 + noise * 12|0},${61 + noise * 9|0})` : `rgb(${50 + noise * 12|0},${59 + noise * 10|0},${48 + noise * 9|0})`;
       ctx.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
       if (kind === 'water') {
@@ -26,9 +26,9 @@ export function render(ctx, state, canvas) {
         ctx.beginPath(); ctx.ellipse(x * TILE + 25, y * TILE + 21, 8 + noise * 9, 3 + noise * 2, -.25, .1, 2.7); ctx.stroke();
       } else {
         for (let k = 0; k < 2; k++) {
-          const r = hash2(x * 2 + k, y, 33);
+          const r = hash2(x * 2 + k, y, 33, state.world.seed);
           ctx.fillStyle = r > .5 ? 'rgba(16,31,27,.11)' : 'rgba(179,157,105,.08)';
-          ctx.beginPath(); ctx.ellipse(x * TILE + 8 + r * 31, y * TILE + 8 + hash2(y, x, k + 1) * 31, 3 + r * 5, 2 + r * 3, r * 2, 0, 6.3); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x * TILE + 8 + r * 31, y * TILE + 8 + hash2(y, x, k + 1, state.world.seed) * 31, 3 + r * 5, 2 + r * 3, r * 2, 0, 6.3); ctx.fill();
         }
       }
     }
@@ -41,7 +41,6 @@ export function render(ctx, state, canvas) {
   }
   for (const node of state.world.nodes) if (!node.taken) drawNode(ctx, node);
   for (const wall of state.world.walls) drawWall(ctx, wall);
-  if (state.wraith) drawWraith(ctx, state.wraith, state.tick);
   drawPlayer(ctx, p, state);
   if (state.wallKit > 0 && state.world.lastPointer) drawGhost(ctx, state.world.lastPointer, state.wallKit);
   ctx.restore();
