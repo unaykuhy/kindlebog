@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const gameRoot = resolve(fileURLToPath(new URL('./game/', import.meta.url)));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const server = createServer(async (request, response) => {
+export const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
     const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');

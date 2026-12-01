@@ -1,0 +1,18 @@
+[
+  {
+    "name": "1-dusk-siege",
+    "query": "?shot=dusk&seed=617204&capture=1"
+  },
+  {
+    "name": "2-day-build",
+    "query": "?shot=day&seed=617204&capture=1"
+  },
+  {
+    "name": "3-night-fight",
+    "query": "?shot=night&seed=617204&capture=1"
+  },
+  {
+    "name": "4-fog-dawn",
+    "query": "?shot=dawn&seed=617204&capture=1"
+  }
+]

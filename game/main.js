@@ -14,6 +14,8 @@ const selectedSeed = Number(shotParams.get('seed') ?? SEED);
 let state = newGame(Number.isSafeInteger(selectedSeed) ? selectedSeed : SEED);
 const shotMode = applyShot(state, shotParams);
 const input = new Input(canvas, action);
+const captureFrame = shotMode && shotParams.get('capture') === '1';
+if (captureFrame) { input.pointer.x = 576; input.pointer.y = 260; }
 let lastTime = performance.now(), accumulator = 0;
 
 function action(event) {
@@ -31,7 +33,7 @@ function action(event) {
 }
 
 function step() {
-  if (!state.ended) {
+  if (!state.ended && !captureFrame) {
     const move = input.movement();
     const player = state.world.player;
     const spd = state.playerSpeed;
@@ -57,9 +59,10 @@ function frame(now) {
   const p = state.world.player;
   state.world.lastPointer = screenToWorld(state.world, input.pointer.x, input.pointer.y);
   render(ctx, state, canvas);
-  requestAnimationFrame(frame);
+  window.__shotReady = true;
+  if (!captureFrame) requestAnimationFrame(frame);
 }
 
 window.__game = { state: () => state, shotMode: () => shotMode, input };
-window.__shotReady = true;
+window.__shotReady = false;
 requestAnimationFrame(frame);

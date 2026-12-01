@@ -107,6 +107,7 @@ try {
   const afterMove = await evaluate('window.__game.state().world.player.x');
   assert(afterMove - beforeMove > 25, `WASD did not move player (${beforeMove} -> ${afterMove})`);
 
+  await evaluate('window.__game.state().hunger = 40');
   const berryPoint = await evaluate('(()=>{const s=window.__game.state(),p=s.world.player,n=s.world.nodes.filter(n=>n.kind==="berry"&&!n.taken).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];return {x:480+n.x-p.x,y:300+n.y-p.y,berries:s.berries,hunger:s.hunger}})()');
   await click(berryPoint.x, berryPoint.y, 'left'); await sleep(60);
   const gatheredBerry = await evaluate('window.__game.state().berries');
@@ -115,14 +116,15 @@ try {
   const fed = await evaluate('({hunger:window.__game.state().hunger,berries:window.__game.state().berries})');
   assert(fed.hunger > berryPoint.hunger && fed.berries === berryPoint.berries, `berry did not restore hunger: ${JSON.stringify(fed)}`);
 
+  const kitsBeforeCraft = await evaluate('window.__game.state().wallKit');
   await key('c', true); await key('c', false); await sleep(60);
   const crafted = await evaluate('({peat:window.__game.state().peat,kits:window.__game.state().wallKit})');
-  assert(crafted.kits === 1 && crafted.peat === gatheredPeat - 3, `wall recipe failed: ${JSON.stringify(crafted)}`);
+  assert(crafted.kits === kitsBeforeCraft + 1 && crafted.peat === gatheredPeat - 3, `wall recipe failed: ${JSON.stringify(crafted)}`);
   const buildPoint = await evaluate('(()=>{const s=window.__game.state(),p=s.world.player,a=[];for(let x=Math.round(p.x/32)*32-64;x<=p.x+64;x+=32)for(let y=Math.round(p.y/32)*32-64;y<=p.y+64;y+=32){const d=Math.hypot(x-p.x,y-p.y),free=s.world.walls.every(w=>Math.hypot(x-w.x,y-w.y)>=36);if(d<42&&d>0&&d<=145&&free)a.push({x,y,d})}a.sort((u,v)=>u.d-v.d);const q=a[0];return q&&{x:480+q.x-p.x,y:300+q.y-p.y,walls:s.world.walls.length}})()');
   assert(buildPoint, 'no free nearby sod-wall placement point');
   await click(buildPoint.x, buildPoint.y, 'right'); await sleep(60);
   const built = await evaluate('({walls:window.__game.state().world.walls.length,kits:window.__game.state().wallKit})');
-  assert(built.walls === buildPoint.walls + 1 && built.kits === 0, `wall placement failed: ${JSON.stringify({ before: buildPoint, after: built })}`);
+  assert(built.walls === buildPoint.walls + 1 && built.kits === kitsBeforeCraft, `wall placement failed: ${JSON.stringify({ before: buildPoint, after: built })}`);
   await key('f', true); await key('f', false); await sleep(40);
   const flare = await evaluate('({peat:window.__game.state().peat,ticks:window.__game.state().flareTicks})');
   assert(flare.peat === crafted.peat - 1 && flare.ticks > 0, `flare did not spend peat: ${JSON.stringify(flare)}`);

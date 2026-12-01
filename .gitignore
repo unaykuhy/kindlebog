@@ -1,0 +1,4 @@
+out*/
+.artifacts/
+.capture-*/
+transcripts*.tar.gz
