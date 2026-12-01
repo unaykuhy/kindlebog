@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#172c35">
+  <title>Kindlebog</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101b20; }
+    body { display: grid; place-items: center; font-family: system-ui, sans-serif; }
+    #game { display: block; width: min(100vw, 160vh); height: min(100vh, 62.5vw); max-width: 100vw; max-height: 100vh; touch-action: none; cursor: crosshair; }
+    #access { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Kindlebog survival game. Move with WASD, gather peat by clicking, craft sod walls, and survive one night against the wraith."></canvas>
+  <p id="access" aria-live="polite">WASD to move. Click to gather peat or berries. C crafts a sod wall for three peat. Right click places a crafted wall. Press 2 to eat berries and F to spend peat lighting a flare.</p>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
